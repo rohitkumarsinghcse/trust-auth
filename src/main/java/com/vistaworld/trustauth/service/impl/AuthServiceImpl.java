@@ -11,8 +11,6 @@ import com.vistaworld.trustauth.repository.AuthRepository;
 import com.vistaworld.trustauth.service.AuthService;
 import lombok.RequiredArgsConstructor;
 
-import java.time.Duration;
-import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -30,20 +28,15 @@ public class AuthServiceImpl implements AuthService {
     public UUID create(CreateAccountProfileRequest request) {
         Optional<Account> account =
                 repository.findByUsernameIgnoreCase(request.getUsername());
-
         if (account.isPresent()) {
             throw new DataNotFoundException("");
         }
-
-
         return null;
     }
 
     private void sendMail() {
         String[] to = new String[]{
-                // "rohitsonali18@gmail.com",
-                "tosandycse@gmail.com",
-                "atrk8765@gmail.com"
+                "rohitsonali18@gmail.com"
         };
         try {
             emailHelper.sendEmail(to, null, null, "Love", null, "\n" +
