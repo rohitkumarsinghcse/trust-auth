@@ -4,12 +4,11 @@ import com.vistaworld.trustauth.request.CreateAccountProfileRequest;
 import com.vistaworld.trustauth.utils.ApiResponseUtil;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.vistaworld.trustauth.service.AuthService;
 import lombok.RequiredArgsConstructor;
+
+import java.util.UUID;
 
 import static com.vistaworld.trustauth.constant.Constants.ApiVersioning.SLASH;
 import static com.vistaworld.trustauth.constant.Constants.ApiVersioning.API;
@@ -29,5 +28,15 @@ public class AuthController {
                         .generateURI(SLASH + API + SLASH + VERSION_V1 + SLASH + AUTH,
                                 service.create(request)))
                 .build();
+    }
+
+    @PostMapping("/verify/{id}")
+    public ResponseEntity<UUID> verify(@PathVariable UUID id, @RequestParam String code) {
+        return ResponseEntity.ok(service.verify(id, code));
+    }
+
+    @PostMapping("/send/{id}")
+    public ResponseEntity<UUID> sendVfCode(@PathVariable UUID id) {
+        return ResponseEntity.ok(service.sendVfCode(id));
     }
 }

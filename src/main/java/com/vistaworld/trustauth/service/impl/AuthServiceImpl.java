@@ -1,136 +1,105 @@
+
 package com.vistaworld.trustauth.service.impl;
 
 import com.vistaworld.trustauth.entity.Account;
+import com.vistaworld.trustauth.entity.Profile;
+import com.vistaworld.trustauth.enums.AccountStatus;
+import com.vistaworld.trustauth.exception.DataConflictException;
 import com.vistaworld.trustauth.exception.DataNotFoundException;
-import com.vistaworld.trustauth.helper.EmailHelper;
-import com.vistaworld.trustauth.helper.RedisHelper;
-import com.vistaworld.trustauth.request.CreateAccountProfileRequest;
-import org.springframework.stereotype.Service;
+import com.vistaworld.trustauth.helper.AccountHelper;
 import com.vistaworld.trustauth.mapper.AuthMapper;
+import com.vistaworld.trustauth.mapper.ProfileMapper;
 import com.vistaworld.trustauth.repository.AuthRepository;
+import com.vistaworld.trustauth.repository.ProfileRepository;
+import com.vistaworld.trustauth.request.CreateAccountProfileRequest;
 import com.vistaworld.trustauth.service.AuthService;
+import com.vistaworld.trustauth.utils.ApplicationUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
+import java.util.Objects;
 import java.util.UUID;
+
+import static com.vistaworld.trustauth.constant.Constants.ErrorResponseConstants.*;
 
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
     private final AuthMapper mapper;
-    private final RedisHelper redisHelper;
+    private final ProfileMapper profileMapper;
+    private final AccountHelper helper;
     private final AuthRepository repository;
-    private final EmailHelper emailHelper;
-
+    private final ProfileRepository profileRepository;
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public UUID create(CreateAccountProfileRequest request) {
-        Optional<Account> account =
-                repository.findByUsernameIgnoreCase(request.getUsername());
-        if (account.isPresent()) {
-            throw new DataNotFoundException("");
+
+        Account account = repository
+                .findByUsernameIgnoreCase(request.getUsername())
+                .orElse(null);
+
+        if (account != null) {
+            if (Objects.equals(account.getStatus(), AccountStatus.VERIFIED)) {
+                throw new DataConflictException(
+                        ACCOUNT_ALREADY_EXISTS_WITH_GIVEN_USERNAME
+                );
+            }
+
+            helper.generateAndSendVarificationCode(account);
+            return account.getId();
         }
-        return null;
+
+        if (profileRepository.findByUsernameIgnoreCase(request.getUsername()).isPresent()) {
+            throw new DataConflictException(
+                    ACCOUNT_ALREADY_EXISTS_WITH_GIVEN_USERNAME
+            );
+        }
+
+        account = mapper.mapRequestToEntity(request);
+        repository.save(account);
+        Profile profile = profileMapper.mapRequestToEntity(request, account);
+        profileRepository.save(profile);
+        helper.generateAndSendVarificationCode(account);
+        return account.getId();
     }
 
-    private void sendMail() {
-        String[] to = new String[]{
-                "rohitsonali18@gmail.com"
-        };
-        try {
-            emailHelper.sendEmail(to, null, null, "Love", null, "\n" +
-                    "<!DOCTYPE html>\n" +
-                    "<html>\n" +
-                    "<head>\n" +
-                    "    <meta charset=\"UTF-8\">\n" +
-                    "    <title>Welcome to InvoicePro</title>\n" +
-                    "</head>\n" +
-                    "<body style=\"margin:0; padding:0; background:#f1f5f9;\n" +
-                    "             font-family:Arial,sans-serif;\">\n" +
-                    "\n" +
-                    "<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"\n" +
-                    "       style=\"padding:30px 10px;\">\n" +
-                    "<tr>\n" +
-                    "<td align=\"center\">\n" +
-                    "\n" +
-                    "<table width=\"600\" cellpadding=\"0\" cellspacing=\"0\"\n" +
-                    "       style=\"background:#ffffff; border-radius:12px;\n" +
-                    "              overflow:hidden;\">\n" +
-                    "\n" +
-                    "    <tr>\n" +
-                    "        <td align=\"center\"\n" +
-                    "            style=\"background:#172554; padding:30px;\">\n" +
-                    "            <h1 style=\"color:#ffffff; margin:0;\">\n" +
-                    "                InvoicePro\n" +
-                    "            </h1>\n" +
-                    "            <p style=\"color:#bfdbfe; font-size:12px;\">\n" +
-                    "                SMART INVOICING. SIMPLE BUSINESS.\n" +
-                    "            </p>\n" +
-                    "        </td>\n" +
-                    "    </tr>\n" +
-                    "\n" +
-                    "    <tr>\n" +
-                    "        <td style=\"padding:35px 30px; color:#334155;\">\n" +
-                    "\n" +
-                    "            <h2 style=\"color:#172554;\">\n" +
-                    "                Welcome aboard!\n" +
-                    "            </h2>\n" +
-                    "\n" +
-                    "            <p>Hello <b th:text=\"${name}\">User</b>,</p>\n" +
-                    "\n" +
-                    "            <p>\n" +
-                    "                We're excited to have you with us!\n" +
-                    "                Your account has been successfully created.\n" +
-                    "            </p>\n" +
-                    "\n" +
-                    "            <p>\n" +
-                    "                You can now log in and start managing your\n" +
-                    "                invoices, customers and payments.\n" +
-                    "            </p>\n" +
-                    "\n" +
-                    "            <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n" +
-                    "                <tr>\n" +
-                    "                    <td align=\"center\" style=\"padding:25px;\">\n" +
-                    "                        <a th:href=\"${loginUrl}\"\n" +
-                    "                           href=\"https://example.com/login\"\n" +
-                    "                           style=\"background:#2563eb;\n" +
-                    "                                  color:#ffffff;\n" +
-                    "                                  padding:14px 30px;\n" +
-                    "                                  text-decoration:none;\n" +
-                    "                                  border-radius:6px;\n" +
-                    "                                  font-weight:bold;\">\n" +
-                    "                            Get Started\n" +
-                    "                        </a>\n" +
-                    "                    </td>\n" +
-                    "                </tr>\n" +
-                    "            </table>\n" +
-                    "\n" +
-                    "            <p style=\"font-size:13px; color:#64748b;\">\n" +
-                    "                If you have any questions, feel free to\n" +
-                    "                contact our support team.\n" +
-                    "            </p>\n" +
-                    "\n" +
-                    "        </td>\n" +
-                    "    </tr>\n" +
-                    "\n" +
-                    "    <tr>\n" +
-                    "        <td align=\"center\"\n" +
-                    "            style=\"background:#f8fafc; padding:20px;\n" +
-                    "                   color:#94a3b8; font-size:12px;\">\n" +
-                    "            © 2026 InvoicePro. All rights reserved.\n" +
-                    "        </td>\n" +
-                    "    </tr>\n" +
-                    "\n" +
-                    "</table>\n" +
-                    "</td>\n" +
-                    "</tr>\n" +
-                    "</table>\n" +
-                    "\n" +
-                    "</body>\n" +
-                    "</html>\n");
-        } catch (Exception e) {
-            System.out.println(e);
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public UUID verify(UUID id, String code) {
+
+        Account account = repository.findById(id)
+                .orElseThrow(() -> new DataNotFoundException(
+                        ACCOUNT_NOT_FOUND
+                ));
+
+        if (Objects.equals(account.getStatus(), AccountStatus.VERIFIED)) {
+            throw new DataConflictException(ACCOUNT_ALREADY_VERIFIED);
         }
+
+        helper.verifyVerificationCode(account,code);
+        account.setStatus(AccountStatus.VERIFIED);
+        account.setUpdatedOn(ApplicationUtil.getCurrentDateTime());
+        account.setUpdatedBy(ApplicationUtil.getLoggedInUserId());
+        repository.save(account);
+        return account.getId();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public UUID sendVfCode(UUID id) {
+
+        Account account = repository.findById(id)
+                .orElseThrow(() -> new DataNotFoundException(ACCOUNT_NOT_FOUND));
+
+        if (Objects.equals(account.getStatus(), AccountStatus.VERIFIED)) {
+            throw new DataConflictException(ACCOUNT_ALREADY_VERIFIED);
+        }
+
+        helper.generateAndSendVarificationCode(account);
+
+        return account.getId();
     }
 }

@@ -34,6 +34,19 @@ public interface Constants {
         public static final int ITERATIONS = 600000;
         public static final int KEY_LENGTH = 256;
         public static final String ALGORITHM = "PBKDF2WithHmacSHA256";
+        public static final String VERIFICATION_CODE_KEY = ":VERIFICATION_CODE";
+
+    }
+
+    class ErrorResponseConstants {
+        private ErrorResponseConstants() {
+            throw new AssertionError();
+        }
+
+        public static final String ACCOUNT_ALREADY_EXISTS_WITH_GIVEN_USERNAME = "Account already exists with the given username";
+        public static final String ACCOUNT_NOT_FOUND = "Account not found";
+        public static final String ACCOUNT_ALREADY_VERIFIED = "Account already verified";
+        public static final String INVALID_OR_EXPIRED_VERIFICATION_CODE = "Invalid or expired verification code";
     }
 
 

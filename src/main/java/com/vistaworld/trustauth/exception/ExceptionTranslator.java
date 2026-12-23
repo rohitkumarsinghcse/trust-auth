@@ -47,4 +47,9 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     public ResponseEntity<?> handleDataNotFoundException(DataNotFoundException exception, WebRequest request) {
         return new ResponseEntity<>(prepareResponse(exception.getMessage()), HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(DataConflictException.class)
+    public ResponseEntity<?> handleDataConflictException(DataConflictException exception, WebRequest request) {
+        return new ResponseEntity<>(prepareResponse(exception.getMessage()), HttpStatus.BAD_REQUEST);
+    }
 }

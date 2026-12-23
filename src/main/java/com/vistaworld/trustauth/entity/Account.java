@@ -22,7 +22,6 @@ public class Account extends Audit implements Serializable {
     private String passwordHash;
     private String passwordSalt;
     private String lastLogin;
-    private String isSSO;
     private String status;
     private Boolean isActive;
 }
