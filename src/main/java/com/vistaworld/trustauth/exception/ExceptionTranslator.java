@@ -1,5 +1,6 @@
 package com.vistaworld.trustauth.exception;
 
+import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -37,7 +38,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         List<String> messages = exception.getBindingResult()
                 .getFieldErrors()
                 .stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .toList();
 
         return new ResponseEntity<>(prepareResponses(messages), HttpStatus.BAD_REQUEST);

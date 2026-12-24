@@ -3,10 +3,12 @@ package com.vistaworld.trustauth.controller;
 import com.vistaworld.trustauth.request.CreateAccountProfileRequest;
 import com.vistaworld.trustauth.utils.ApiResponseUtil;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.vistaworld.trustauth.service.AuthService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
@@ -28,6 +30,14 @@ public class AuthController {
                         .generateURI(SLASH + API + SLASH + VERSION_V1 + SLASH + AUTH,
                                 service.create(request)))
                 .build();
+    }
+
+    @PostMapping(path = "/upload-profile/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<UUID> uploadProfilePhoto(
+            @PathVariable UUID id,
+            @RequestPart("file") MultipartFile file) {
+        return ResponseEntity.ok(service.uploadProfilePhoto(id, file)
+        );
     }
 
     @PostMapping("/verify/{id}")

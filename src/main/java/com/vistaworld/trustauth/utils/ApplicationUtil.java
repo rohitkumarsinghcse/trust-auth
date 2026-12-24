@@ -1,6 +1,9 @@
 package com.vistaworld.trustauth.utils;
 
+import com.vistaworld.trustauth.security.UserPrincipal;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -53,7 +56,12 @@ public final class ApplicationUtil {
     }
 
     public static UUID getLoggedInUserId() {
-        return UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {
+            throw new IllegalStateException("No authenticated user found");
+        }
+        return principal.getId();
     }
 
     public static String generateCode(int length) {

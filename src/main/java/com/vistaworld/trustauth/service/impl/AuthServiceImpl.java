@@ -17,6 +17,7 @@ import com.vistaworld.trustauth.utils.ApplicationUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -101,5 +102,12 @@ public class AuthServiceImpl implements AuthService {
         helper.generateAndSendVarificationCode(account);
 
         return account.getId();
+    }
+
+    @Override
+    public UUID uploadProfilePhoto(UUID id, MultipartFile file) {
+        System.out.println(id);
+        System.out.println(file.getOriginalFilename());
+        return null;
     }
 }
