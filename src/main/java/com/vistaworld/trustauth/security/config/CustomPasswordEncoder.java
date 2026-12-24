@@ -1,4 +1,4 @@
-package com.vistaworld.trustauth.security;
+package com.vistaworld.trustauth.security.config;
 
 import com.vistaworld.trustauth.utils.ApplicationUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;

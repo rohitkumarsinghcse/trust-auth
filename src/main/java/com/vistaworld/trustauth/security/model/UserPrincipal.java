@@ -1,5 +1,5 @@
 
-package com.vistaworld.trustauth.security;
+package com.vistaworld.trustauth.security.model;
 
 import lombok.Getter;
 import lombok.AllArgsConstructor;

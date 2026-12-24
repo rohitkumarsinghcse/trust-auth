@@ -1,5 +1,5 @@
 
-package com.vistaworld.trustauth.security;
+package com.vistaworld.trustauth.security.jwt;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;

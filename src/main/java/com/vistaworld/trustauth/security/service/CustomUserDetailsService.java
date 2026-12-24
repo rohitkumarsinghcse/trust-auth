@@ -1,12 +1,12 @@
 
-package com.vistaworld.trustauth.security;
+package com.vistaworld.trustauth.security.service;
 
 import com.vistaworld.trustauth.entity.Account;
 import com.vistaworld.trustauth.repository.AuthRepository;
+import com.vistaworld.trustauth.security.model.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

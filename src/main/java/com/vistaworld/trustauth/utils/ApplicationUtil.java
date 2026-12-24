@@ -1,6 +1,6 @@
 package com.vistaworld.trustauth.utils;
 
-import com.vistaworld.trustauth.security.UserPrincipal;
+import com.vistaworld.trustauth.security.model.UserPrincipal;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;

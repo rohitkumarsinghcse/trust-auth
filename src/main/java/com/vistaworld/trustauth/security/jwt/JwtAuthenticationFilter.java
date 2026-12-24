@@ -1,6 +1,7 @@
 
-package com.vistaworld.trustauth.security;
+package com.vistaworld.trustauth.security.jwt;
 
+import com.vistaworld.trustauth.security.service.CustomUserDetailsService;
 import io.jsonwebtoken.JwtException;
 
 import jakarta.servlet.FilterChain;
