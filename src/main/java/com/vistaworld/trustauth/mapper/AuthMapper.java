@@ -28,8 +28,8 @@ public interface AuthMapper {
         }
         account.setCreatedOn(ApplicationUtil.getCurrentDateTime());
         account.setUpdatedOn(ApplicationUtil.getCurrentDateTime());
-        account.setCreatedBy(ApplicationUtil.getLoggedInUserId());
-        account.setUpdatedBy(ApplicationUtil.getLoggedInUserId());
+//        account.setCreatedBy(ApplicationUtil.getLoggedInUserId());
+//        account.setUpdatedBy(ApplicationUtil.getLoggedInUserId());
 
         String salt = ApplicationUtil.generateSalt();
         try {

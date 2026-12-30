@@ -2,8 +2,14 @@ package com.vistaworld.trustauth.helper;
 
 import com.vistaworld.trustauth.entity.Account;
 import com.vistaworld.trustauth.exception.DataConflictException;
+import com.vistaworld.trustauth.request.AccountLoginRequest;
+import com.vistaworld.trustauth.security.jwt.JwtService;
+import com.vistaworld.trustauth.security.model.UserPrincipal;
 import com.vistaworld.trustauth.utils.ApplicationUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -18,6 +24,8 @@ public class AccountHelper {
 
     private final RedisHelper redisHelper;
     private final EmailHelper emailHelper;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
 
     public void generateAndSendVarificationCode(Account account) {
 
@@ -69,5 +77,24 @@ public class AccountHelper {
         } catch (Exception e) {
             throw new IllegalStateException("Failed to send account verified email", e);
         }
+    }
+
+    public String authenticate(Account account, AccountLoginRequest request) {
+        Authentication authentication =
+                authenticationManager.authenticate(
+                        new UsernamePasswordAuthenticationToken(
+                                request.getUsername(),
+                                request.getPassword()
+                        )
+                );
+
+        UserPrincipal principal =
+                (UserPrincipal) authentication.getPrincipal();
+
+       return jwtService.generateToken(
+                principal.getId(),
+                principal.getUsername(),
+                principal.getType()
+        );
     }
 }

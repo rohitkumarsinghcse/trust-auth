@@ -11,6 +11,7 @@ import com.vistaworld.trustauth.mapper.AuthMapper;
 import com.vistaworld.trustauth.mapper.ProfileMapper;
 import com.vistaworld.trustauth.repository.AuthRepository;
 import com.vistaworld.trustauth.repository.ProfileRepository;
+import com.vistaworld.trustauth.request.AccountLoginRequest;
 import com.vistaworld.trustauth.request.CreateAccountProfileRequest;
 import com.vistaworld.trustauth.service.AuthService;
 import com.vistaworld.trustauth.utils.ApplicationUtil;
@@ -33,6 +34,7 @@ public class AuthServiceImpl implements AuthService {
     private final AccountHelper helper;
     private final AuthRepository repository;
     private final ProfileRepository profileRepository;
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -80,7 +82,7 @@ public class AuthServiceImpl implements AuthService {
             throw new DataConflictException(ACCOUNT_ALREADY_VERIFIED);
         }
 
-        helper.verifyVerificationCode(account,code);
+        helper.verifyVerificationCode(account, code);
         account.setStatus(AccountStatus.VERIFIED);
         account.setUpdatedOn(ApplicationUtil.getCurrentDateTime());
         account.setUpdatedBy(ApplicationUtil.getLoggedInUserId());
@@ -100,14 +102,55 @@ public class AuthServiceImpl implements AuthService {
         }
 
         helper.generateAndSendVarificationCode(account);
-
         return account.getId();
     }
 
     @Override
     public UUID uploadProfilePhoto(UUID id, MultipartFile file) {
-        System.out.println(id);
-        System.out.println(file.getOriginalFilename());
+        System.out.println("ID :" + id + "File Name : " + file.getOriginalFilename());
         return null;
+    }
+
+
+    @Override
+    public void delete(UUID id, String all) {
+        if (id != null) {
+            Account account = repository.findById(id)
+                    .orElseThrow(() -> new DataNotFoundException(ACCOUNT_NOT_FOUND));
+            Profile profile = profileRepository.findByAccountId(account.getId())
+                    .orElseThrow(() -> new DataNotFoundException(ACCOUNT_NOT_FOUND));
+            repository.delete(account);
+            profileRepository.delete(profile);
+        } else if ("ALL".equalsIgnoreCase(all)) {
+            repository.deleteAll();
+            profileRepository.deleteAll();
+        } else {
+            throw new IllegalArgumentException("Please provide a valid account ID or ALL");
+        }
+    }
+
+    @Override
+    public String token(AccountLoginRequest request) {
+
+        Account account = repository.findByUsernameIgnoreCase(request.getUsername())
+                .orElseThrow(() -> new DataNotFoundException(ACCOUNT_NOT_FOUND));
+
+        boolean verified;
+
+        try {
+            verified = ApplicationUtil.verifyHash(
+                    request.getPassword(),
+                    account.getPasswordSalt(),
+                    account.getPasswordHash()
+            );
+        } catch (Exception e) {
+            throw new RuntimeException("Password verification failed", e);
+        }
+
+        if (!verified) {
+            throw new DataNotFoundException("Invalid username or password");
+        }
+
+        return helper.authenticate(account, request);
     }
 }

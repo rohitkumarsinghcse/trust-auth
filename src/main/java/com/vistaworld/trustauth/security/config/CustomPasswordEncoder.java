@@ -9,26 +9,33 @@ public class CustomPasswordEncoder implements PasswordEncoder {
 
     @Override
     public String encode(CharSequence rawPassword) {
-        throw new UnsupportedOperationException("Use ApplicationUtil.generateHash() to generate password hashes");
+        try {
+            String salt = ApplicationUtil.generateSalt();
+            String hash = ApplicationUtil.generateHash(rawPassword.toString(), salt);
+
+            return salt + ":" + hash;
+
+        } catch (Exception exception) {
+            throw new IllegalStateException("Password encoding failed", exception);
+        }
     }
 
     @Override
     public boolean matches(CharSequence rawPassword, String encodedPassword) {
-
-        if (rawPassword == null || encodedPassword == null) {
-            return false;
-        }
-
-        String[] credentials = encodedPassword.split(":", 2);
-
-        if (credentials.length != 2 || credentials[0].isBlank() || credentials[1].isBlank()) {
-            return false;
-        }
-
         try {
-            return ApplicationUtil.verifyHash(rawPassword.toString(), credentials[0], credentials[1]);
+            String[] parts = encodedPassword.split(":", 2);
+
+            if (parts.length != 2) {
+                return false;
+            }
+
+            String salt = parts[0];
+            String storedHash = parts[1];
+
+            return ApplicationUtil.verifyHash(rawPassword.toString(), salt, storedHash);
+
         } catch (Exception exception) {
-            throw new IllegalStateException("Password verification failed", exception);
+            return false;
         }
     }
 }

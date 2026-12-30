@@ -1,5 +1,6 @@
 package com.vistaworld.trustauth.controller;
 
+import com.vistaworld.trustauth.request.AccountLoginRequest;
 import com.vistaworld.trustauth.request.CreateAccountProfileRequest;
 import com.vistaworld.trustauth.utils.ApiResponseUtil;
 import jakarta.validation.Valid;
@@ -49,4 +50,18 @@ public class AuthController {
     public ResponseEntity<UUID> sendVfCode(@PathVariable UUID id) {
         return ResponseEntity.ok(service.sendVfCode(id));
     }
+
+    @PostMapping("/token")
+    public ResponseEntity<String> token(@RequestBody @Valid AccountLoginRequest request) {
+        return ResponseEntity.ok(service.token(request));
+
+    }
+
+    @DeleteMapping
+    public ResponseEntity<?> delete(@RequestParam(name = "id", required = false) UUID id,
+                                       @RequestParam(name = "all", required = false) String all) {
+        service.delete(id, all);
+        return ResponseEntity.noContent().build();
+    }
 }
+

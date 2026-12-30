@@ -1,5 +1,6 @@
 package com.vistaworld.trustauth.service;
 
+import com.vistaworld.trustauth.request.AccountLoginRequest;
 import com.vistaworld.trustauth.request.CreateAccountProfileRequest;
 import jakarta.validation.Valid;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,4 +16,8 @@ public interface AuthService {
     UUID sendVfCode(UUID id);
 
     UUID uploadProfilePhoto(UUID id, MultipartFile file);
+
+    String token(@Valid AccountLoginRequest request);
+
+    void delete(UUID id, String all);
 }
