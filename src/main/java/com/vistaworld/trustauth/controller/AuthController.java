@@ -13,10 +13,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
-import static com.vistaworld.trustauth.constant.Constants.ApiVersioning.SLASH;
-import static com.vistaworld.trustauth.constant.Constants.ApiVersioning.API;
-import static com.vistaworld.trustauth.constant.Constants.ApiVersioning.VERSION_V1;
-import static com.vistaworld.trustauth.constant.Constants.EndPoints.AUTH;
+import static com.vistaworld.trustauth.constant.Constants.ApiVersioning.*;
+import static com.vistaworld.trustauth.constant.Constants.EndPoints.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -33,33 +31,33 @@ public class AuthController {
                 .build();
     }
 
-    @PostMapping(path = "/upload-profile/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path = SLASH + UPLOAD_PROFILE + SLASH + PATH_ID, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<UUID> uploadProfilePhoto(
             @PathVariable UUID id,
-            @RequestPart("file") MultipartFile file) {
+            @RequestPart MultipartFile file) {
         return ResponseEntity.ok(service.uploadProfilePhoto(id, file)
         );
     }
 
-    @PostMapping("/verify/{id}")
+    @PostMapping(SLASH + VERIFY + SLASH + PATH_ID)
     public ResponseEntity<UUID> verify(@PathVariable UUID id, @RequestParam String code) {
         return ResponseEntity.ok(service.verify(id, code));
     }
 
-    @PostMapping("/send/{id}")
+    @PostMapping(SLASH + SEND_VERIFICATION_CODE + SLASH + PATH_ID)
     public ResponseEntity<UUID> sendVfCode(@PathVariable UUID id) {
         return ResponseEntity.ok(service.sendVfCode(id));
     }
 
-    @PostMapping("/token")
+    @PostMapping(SLASH + TOKEN)
     public ResponseEntity<String> token(@RequestBody @Valid AccountLoginRequest request) {
         return ResponseEntity.ok(service.token(request));
 
     }
 
     @DeleteMapping
-    public ResponseEntity<?> delete(@RequestParam(name = "id", required = false) UUID id,
-                                       @RequestParam(name = "all", required = false) String all) {
+    public ResponseEntity<?> delete(@RequestParam(required = false) UUID id,
+                                    @RequestParam(required = false) String all) {
         service.delete(id, all);
         return ResponseEntity.noContent().build();
     }

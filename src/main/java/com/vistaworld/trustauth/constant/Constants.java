@@ -12,6 +12,8 @@ public interface Constants {
         public static final String API = "api";
         public static final String SLASH = "/";
         public static final String VERSION_V1 = "v1";
+        public static final String PATH_ID = "{id}";
+        public static final String QUERY_ID = "id";
     }
 
     class EndPoints {
@@ -21,7 +23,10 @@ public interface Constants {
 
         public static final String AUTH = "auth";
         public static final String SIGN_UP = "sign-up";
-
+        public static final String UPLOAD_PROFILE = "upload-profile";
+        public static final String VERIFY = "verify";
+        public static final String SEND_VERIFICATION_CODE = "send";
+        public static final String TOKEN = "token";
 
     }
 
